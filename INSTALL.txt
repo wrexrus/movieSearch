@@ -1,0 +1,16 @@
+Search your fav movieee!  |  Friends beta 0.4.0
+
+1. Extract the entire ZIP to a permanent folder. Keep this folder in place.
+2. In desktop Chrome, open chrome://extensions and enable Developer mode.
+3. Click Load unpacked. Choose the extracted folder containing manifest.json.
+4. Open the puzzle-piece menu, pin Search your fav movieee! Beta and try Dune.
+
+No terminal, API keys or account needed. The beta covers streaming in India.
+Click a provider to search there. Sign-in or a subscription may be required.
+Select a movie title on a page and right-click to search from the menu.
+
+Your library stays in this Chrome profile. Use the bookmark and download icon
+to export a backup before removing the extension or moving the folder.
+Import adds new movies and keeps existing ratings. Updates are manual.
+For privacy details see privacy.html. Send issues to the person who invited
+you, with the movie name and what you expected to happen.

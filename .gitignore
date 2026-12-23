@@ -1,0 +1,15 @@
+node_modules/
+dist/
+demo/
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.beta
+.wrangler/
+release/
+beta/
+*.zip
+*.log
+.dev.vars
+.dev.vars.example
+.env.beta
