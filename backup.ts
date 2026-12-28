@@ -25,14 +25,24 @@ function image(value:unknown){
 function readEntry(value:unknown):Saved{
   check(record(value) && record(value.movie) && record(value.info))
   const {id,title,year,poster}=value.movie
-  const {watched,rating}=value
+  const {watched,rating,note}=value
+  check(note===undefined || (typeof note==='string' && note.length<=160))
   check(typeof id==='number' && Number.isSafeInteger(id) && id>0 && id<1e10)
   check(typeof title==='string' && title.trim() && typeof year==='string' && /^(\d{4})?$/.test(year))
   check(poster==null || (typeof poster==='string' && image(poster)))
   check(watched===undefined || typeof watched==='boolean')
   check(rating===undefined || (typeof rating==='number' && Number.isInteger(rating) && rating>=1 && rating<=5))
   const info:Saved['info']={}
-  const {groups,logos,link}=value.info
+  const {groups,logos,link,runtime}=value.info
+  const date=value.watchedOn
+  if(date!==undefined){
+    check(typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date)
+  }
+  if(runtime!==undefined){check(typeof runtime==='number'&&Number.isSafeInteger(runtime)&&runtime>0);info.runtime=runtime}
+  for(const key of ['genres','directors'] as const){
+    const list=value.info[key]
+    if(list!==undefined){check(Array.isArray(list)&&list.every(s=>typeof s==='string'&&s.trim()&&s.length<=200));info[key]=[...new Set(list)]}
+  }
   if(groups!==undefined){
     check(record(groups))
     info.groups={}
@@ -51,7 +61,7 @@ function readEntry(value:unknown):Saved{
     }
   }
   if(typeof link==='string' && link.startsWith('https://www.themoviedb.org/movie/'+id)) info.link=link
-  return {movie:{id,title,year,poster},info,watched:watched??false,rating}
+  return {movie:{id,title,year,poster},info,watched:watched??false,rating,note,watchedOn:watched?date:undefined}
 }
 
 export async function importLibrary(file:File,current:Saved[]){

@@ -16,13 +16,13 @@ test('invalid and rate-limited requests do not call movie APIs',async t=>{
   assert.equal(upstream.mock.callCount(),0)
 })
 
-test('demo popup handles typos, selection, clearing and empty results',async()=>{
+test('offline popup handles typos, selection, clearing and empty results',async()=>{
   const {window}=new JSDOM('<div id="root"></div>')
   globalThis.window=window
   globalThis.MutationObserver=window.MutationObserver
   globalThis.document=window.document
-  const file=readdirSync('demo/assets').find(f=>f.endsWith('.js'))
-  await import('./demo/assets/'+file)
+  const file=readdirSync('test-popup/assets').find(f=>f.endsWith('.js'))
+  await import('./test-popup/assets/'+file)
   await wait(80)
   const input=document.querySelector('input')
   async function type(value){
@@ -36,6 +36,9 @@ test('demo popup handles typos, selection, clearing and empty results',async()=>
   await wait(60)
   assert.match(document.body.textContent,/8.7\/10/)
   assert.match(document.body.textContent,/Netflix/)
+  assert.doesNotMatch(document.body.textContent,/Pick me a movie|Free to watch/)
+  assert.ok(document.querySelector('a[href*="tbcpl.lol"]'))
+  assert.equal(document.querySelector('a[href*="t.me/share"]'),null)
   document.querySelector('[aria-label=Clear]').click()
   await wait(40)
   assert.equal(input.value,'')
@@ -56,18 +59,18 @@ test('right-click, blank reopening, ratings and library backup round trip',async
     contextMenus:{create:m=>menu=m,onClicked:{addListener:f=>clicked=f}},
     action:{openPopup:({windowId})=>opened=windowId}
   }
-  await import('./demo/background.js')
+  await import('./test-popup/background.js')
   installed()
   assert.deepEqual(menu.contexts,['selection'])
   await storage.local.set({last:{title:'Inception',id:27205}})
   const select=selectionText=>clicked({menuItemId:menu.id,selectionText},{windowId:5})
   await select(' 3   Idiots ')
   assert.equal(opened,5)
-  const file=readdirSync('demo/assets').find(f=>f.endsWith('.js'))
+  const file=readdirSync('test-popup/assets').find(f=>f.endsWith('.js'))
   async function popup(id){
     const {window}=new JSDOM('<div id="root"></div>')
     Object.assign(globalThis,{window,document:window.document,MutationObserver:window.MutationObserver})
-    await import('./demo/assets/'+file+'?popup='+id)
+    await import('./test-popup/assets/'+file+'?popup='+id)
     await wait(160)
   }
   await popup(1)
@@ -87,17 +90,33 @@ test('right-click, blank reopening, ratings and library backup round trip',async
     document.querySelector(selector).click()
     await wait(45)
   }
+  await click('.pick-tools button')
+  assert.match(document.querySelector('h2').textContent,/3 Idiots/)
+  await click('.library')
   await click('.move')
   assert.equal((await storage.local.get()).saved[0].watched,true)
   assert.equal((await storage.local.get()).saved[0].rating,undefined)
   assert.equal(document.querySelector('.shelves button').textContent,'Watch Later 0')
   await click('[aria-label="4 out of 5"]')
+  await click('.taste button')
+  const note=document.querySelector('.taste textarea')
+  Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value').set.call(note,'Loved the friendship')
+  note.dispatchEvent(new window.Event('input',{bubbles:true}))
+  await click('.taste form button')
+  assert.equal((await storage.local.get()).saved[0].note,'Loved the friendship')
   await popup('rated')
   assert.equal(document.querySelector('input').value,'')
   await click('.library')
   assert.equal(document.querySelector('.pick'),null)
   await click('.shelves > button:nth-child(2)')
   assert.equal(document.querySelector('.stars small').textContent,'4/5')
+  assert.match(document.querySelector('.watched-date input').value,/^\d{4}-\d{2}-\d{2}$/)
+  await click('.insight-tabs button:first-child')
+  assert.match(document.querySelector('.recap').textContent,/Comedy100%/)
+  await click('.insight-tabs button:last-child')
+  assert.match(document.querySelector('.recap').textContent,/2h 51m/)
+  assert.match(document.querySelector('.recap').textContent,/Rajkumar Hirani/)
+  assert.match(document.querySelector('.recap').textContent,/3 Idiots4\/5/)
   await click('[aria-label="5 out of 5"]')
   assert.equal((await storage.local.get()).saved[0].rating,5)
   await click('[aria-label="5 out of 5"]')
@@ -110,7 +129,7 @@ test('right-click, blank reopening, ratings and library backup round trip',async
   assert.deepEqual((await storage.local.get()).saved,[])
   const sample=[
     {movie:{title:'Dune',year:'2021',id:438631},info:{}},
-    {movie:{title:'3 Idiots',year:'2009',id:20453,poster:'/test.jpg'},info:{groups:{flatrate:['Prime Video']}},watched:true,rating:4}
+    {movie:{title:'3 Idiots',year:'2009',id:20453,poster:'/test.jpg'},info:{runtime:171,directors:['Rajkumar Hirani'],genres:['Drama'],groups:{flatrate:['Prime Video']}},watchedOn:'2025-03-12',watched:true,rating:4,note:'Loved the friendship'}
   ]
   await storage.local.set({saved:sample})
   await popup('export')
@@ -136,6 +155,9 @@ test('right-click, blank reopening, ratings and library backup round trip',async
   const restored=await restore(backup)
   assert.equal(restored.length,2)
   assert.equal(restored[1].rating,4)
+  assert.equal(restored[1].watchedOn,'2025-03-12')
+  assert.deepEqual(restored[1].info.directors,['Rajkumar Hirani'])
+  assert.equal(restored[1].note,'Loved the friendship')
   assert.equal(restored[1].watched,true)
   assert.equal(restored[0].watched,false)
   backup.saved[1].rating=2
@@ -158,7 +180,10 @@ test('India only, deduplicated providers, IMDb lookup and partial failures',asyn
   assert.equal((await worker.fetch(req,{})).status,503)
   let fail=false
   t.mock.method(globalThis,'fetch',async url=>{
-    if(url.includes('append_to_response=videos')) return Response.json({
+    if(url.includes('append_to_response=videos,reviews')) return Response.json({
+      reviews:{results:[8,9,7,null,11,2].map((rating,i)=>({
+        author:i===5?'a0':'a'+i,content:'Review',author_details:{rating}
+      }))},
       imdb_id:'tt123',runtime:125,genres:[{name:'Comedy'}],videos:{results:[
         {site:'YouTube',type:'Trailer',key:'alternative'},
         {site:'YouTube',type:'Trailer',key:'official123',official:true}
@@ -173,10 +198,32 @@ test('India only, deduplicated providers, IMDb lookup and partial failures',asyn
   assert.equal(data.rt,'81%')
   assert.equal(data.score,8.2)
   assert.equal(data.runtime,125)
+  assert.equal(data.reviewers,3)
+  assert.equal(data.reviewScore,8)
   assert.deepEqual(data.genres,['Comedy'])
   assert.equal(data.trailer,'official123')
   fail=true
   const partial=await (await worker.fetch(req,env)).json()
   assert.equal(partial.ratingsError,true)
   assert.deepEqual(partial.groups,data.groups)
+})
+
+
+
+test('recaps count only watched entries and keep undated titles out of monthly totals',async()=>{
+  const {summarize}=await import('./recap.ts')
+  const data=[
+    {watched:true,watchedOn:'2025-03-10',rating:5,info:{runtime:90,genres:['Drama','Comedy']}},
+    {watched:true,watchedOn:'2025-02-01',rating:1,info:{runtime:120,genres:['Drama']}},
+    {watched:true,info:{genres:['Drama']}},
+    {watched:false,info:{runtime:300,genres:['Horror']}}
+  ]
+  const all=summarize(data,'')
+  assert.equal(all.count,3)
+  assert.equal(all.mean,'3.0')
+  assert.equal(all.timed,2)
+  assert.deepEqual(all.dna,[{name:'Drama',percent:100},{name:'Comedy',percent:56}])
+  assert.equal(summarize(data,'2025').count,2)
+  assert.equal(summarize(data,'2025-03').minutes,90)
+  assert.equal(summarize(data,'2024').count,0)
 })

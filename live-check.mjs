@@ -1,4 +1,4 @@
-// Opt-in integration check. Run after npm run build with the local Worker running.
+// Opt-in integration check. Run after npm run build against the deployed Worker.
 import assert from 'node:assert/strict'
 import {JSDOM} from 'jsdom'
 import {readdirSync} from 'node:fs'
@@ -6,7 +6,7 @@ import {setTimeout as wait} from 'node:timers/promises'
 
 const {window}=new JSDOM('<div id="root"></div>',{url:'chrome-extension://local/index.html'})
 Object.assign(globalThis,{window,document:window.document,location:window.location,MutationObserver:window.MutationObserver})
-const folder=process.argv.includes('--beta')?'beta':'dist'
+const folder=process.argv.includes('--beta')?'beta':process.argv.includes('--demo')?'demo':'dist'
 const file=readdirSync(folder+'/assets').find(f=>f.endsWith('.js'))
 await import('./'+folder+'/assets/'+file)
 async function until(selector){
@@ -18,6 +18,7 @@ async function until(selector){
   throw Error(document.body.textContent)
 }
 const input=await until('input')
+assert.ok(document.querySelector('.ai-tabs'))
 for(const [query,title] of [['Interstelar','Interstellar'],['3 Idiots','3 Idiots'],['Incepton','Inception']]){
   Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set.call(input,query)
   input.dispatchEvent(new window.Event('input',{bubbles:true}))
@@ -32,6 +33,12 @@ for(const [query,title] of [['Interstelar','Interstellar'],['3 Idiots','3 Idiots
   console.log('Poster OK',poster)
   input.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true}))
   const article=await until('article')
+  const [reddit,justwatch]=[...article.querySelectorAll('.community a')].map(a=>new URL(a.href))
+  assert.equal(reddit.hostname,'www.reddit.com')
+  assert.ok(reddit.searchParams.get('q').includes(title))
+  assert.equal(justwatch.searchParams.get('q'),title)
+  assert.equal(article.querySelector('a[href*="t.me/share"]'),null)
+  if(title==='Interstellar') assert.match(article.querySelector('.review-score').textContent,/\/10/)
   const meta=article.querySelector('.metadata')?.textContent
   const trailer=article.querySelector('.trailer')?.href
   console.log(meta,trailer)
@@ -58,9 +65,10 @@ for(const [query,title] of [['Interstelar','Interstellar'],['3 Idiots','3 Idiots
   assert.match(article.textContent,/IMDb [0-9.]+\/10/)
   assert.match(article.textContent,/Rotten Tomatoes \d+%/)
   assert.match(article.querySelector('section .more').href,/watch\?locale=IN/)
-  assert.equal(!!article.querySelector('a[href="https://tbcpl.lol/#cat-movies"]'),folder!=='beta')
+  assert.ok(article.querySelector('a[href="https://tbcpl.lol/#cat-movies"]'))
   assert.match(article.querySelector('h2 a').href,/themoviedb\.org\/movie\/\d+$/)
   document.querySelector('[aria-label=Clear]').click()
   await wait(50)
 }
 window.close()
+

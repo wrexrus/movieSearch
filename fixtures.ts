@@ -10,7 +10,8 @@ export const examples:Movie[]=[
 export const sample:Record<number,Info>={
   157336:{runtime:169,genres:['Adventure','Drama','Science Fiction'],trailer:'LY19rHKAaAg',imdb:'tt0816692',score:8.7,rt:'73%',groups:{flatrate:['Netflix','Prime Video'],rent:['Apple TV']}},
   27205:{imdb:'tt1375666',score:8.8,rt:'87%',groups:{buy:['Apple TV']}},
-  20453:{score:8.4,groups:{flatrate:['Prime Video']}}
+  20453:{runtime:171,genres:['Drama','Comedy'],directors:['Rajkumar Hirani'],score:8.4,groups:{flatrate:['Prime Video'],ads:['JioHotstar']}},
+  360814:{groups:{free:['Sample TV']}}
 }
 
 

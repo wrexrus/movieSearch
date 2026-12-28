@@ -1,6 +1,8 @@
+import {Insights} from './Insights'
+import {calendarDay,savedInfo} from './recap'
 import {useEffect, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {FiSearch,FiX,FiBookmark,FiInfo,FiCheck,FiCornerUpLeft,FiDownload,FiUpload} from 'react-icons/fi'
+import {FiSearch,FiX,FiBookmark,FiInfo,FiCheck,FiCornerUpLeft,FiDownload,FiUpload,FiShuffle} from 'react-icons/fi'
 import {exportLibrary,importLibrary} from './backup'
 import {sample} from './fixtures'
 import {get,search} from './search'
@@ -9,8 +11,23 @@ import type {Movie,Info,Saved} from './types'
 import '@fontsource/patrick-hand/latin-400.css'
 import './style.css'
 
-declare const DEMO:boolean
+import {Together} from './Together'
+import {MovieAI,TasteNote,installId} from './MovieAI'
+declare const API:string, APP_VERSION:string
+declare const DEMO:boolean, WEB:boolean
+if(WEB && 'serviceWorker' in navigator){
+  const workers=navigator.serviceWorker
+  void workers.register('/sw.js',{updateViaCache:'none'}).then(reg=>{
+    document.addEventListener('visibilitychange',()=>{
+      if(!document.hidden)void reg.update().catch(()=>{})
+    })
+  }).catch(()=>{})
+}
 const storage=globalThis.chrome?.storage
+function pick(items:Movie[],previous?:number){
+  const pool=items.length>1?items.filter(m=>m.id!==previous):items
+  return pool[Math.floor(Math.random()*pool.length)]
+}
 type Start={selection?:string,saved?:Saved[]}
 async function startup():Promise<Start>{
   if(!storage) return {saved:JSON.parse(window.localStorage.getItem('saved')||'[]')}
@@ -25,6 +42,18 @@ async function startup():Promise<Start>{
 }
 
 function App({selection,saved=[]}:Start){
+  const [invite,setInvite]=useState(()=>WEB?new URLSearchParams(location.search).get('invite')??new URLSearchParams(location.hash.slice(1)).get('together'):null)
+  const [update,setUpdate]=useState(false)
+  useEffect(()=>{
+    if(!WEB||!('serviceWorker' in navigator))return
+    const workers=navigator.serviceWorker
+    const check=()=>workers.controller?.postMessage('version')
+    const receive=(e:MessageEvent)=>{if(e.source===workers.controller&&e.data?.movieee)setUpdate(e.data.movieee!==APP_VERSION)}
+    workers.addEventListener('controllerchange',check)
+    workers.addEventListener('message',receive)
+    check()
+    return ()=>{workers.removeEventListener('controllerchange',check);workers.removeEventListener('message',receive)}
+  },[])
   const fileInput=useRef<HTMLInputElement>(null)
   const [notice,setNotice]=useState('')
   const [importing,setImporting]=useState(false)
@@ -59,17 +88,17 @@ function App({selection,saved=[]}:Start){
   function remove(id:number){void persist(library.filter(item=>item.movie.id!==id))}
   async function move(entry:Saved){
     const target=!entry.watched
-    const ok=await persist([{...entry,watched:target},...library.filter(item=>item.movie.id!==entry.movie.id)])
+    const ok=await persist([{...entry,watched:target,watchedOn:target?calendarDay():undefined},...library.filter(item=>item.movie.id!==entry.movie.id)])
     if(ok) setWatchedTab(target)
   }
   function stars(entry:Saved){
-    return <Stars entry={entry} rate={rating=>persist(library.map(item=>{
+    return <><Stars entry={entry} rate={rating=>persist(library.map(item=>{
       if(item!==entry) return item
       const updated={...item}
       if(rating) updated.rating=rating
       else delete updated.rating
       return updated
-    }))}/>
+    }))}/><TasteNote key={entry.movie.id} entry={entry} save={note=>persist(library.map(item=>item===entry?{...entry,note}:item))}/></>
   }
   const autoSearch=useRef(!!selection)
   const [query,setQuery]=useState(selection||'')
@@ -80,21 +109,43 @@ function App({selection,saved=[]}:Start){
   const [info,setInfo]=useState<Info|null>(null)
   const [message,setMessage]=useState('')
   const input=useRef<HTMLInputElement>(null)
+  const [smart,setSmart]=useState(false)
+  const [thinking,setThinking]=useState(false)
+  const smartRequest=useRef<AbortController|null>(null)
+  async function explore(){
+    if(thinking||!query.trim())return
+    const controller=new AbortController()
+    smartRequest.current=controller
+    const timer=setTimeout(()=>controller.abort(),48000)
+    setThinking(true);setMessage('Finding matches…');setMovies([]);setActive(0)
+    try{
+      const response=await fetch((WEB?'':API)+'/api/ai',{method:'POST',signal:controller.signal,
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'natural',question:query.trim(),install:installId()})})
+      const data=await response.json()
+      if(smartRequest.current!==controller)return
+      if(!response.ok){setMessage(data.error||'Please try again.');return}
+      setMovies(data.films);setMessage('')
+    }catch{if(smartRequest.current===controller)setMessage('Could not reach AI. Please retry.')}
+    finally{clearTimeout(timer);if(smartRequest.current===controller)setThinking(false)}
+  }
   useEffect(()=>{
-    if(!movie || !info?.groups || info.watchError) return
+    if(!movie || !info) return
     const entry=library.find(item=>item.movie.id===movie.id)
     if(!entry) return
-    const fresh={groups:info.groups,logos:info.logos,link:info.link}
+    const fresh=savedInfo(info,entry.info)
     if(JSON.stringify(entry.info)!==JSON.stringify(fresh)){
       void persist(library.map(item=>item===entry?{...entry,movie,info:fresh}:item))
     }
   },[movie,info,library])
   function change(value:string,selected:Movie|null=null){
+    smartRequest.current?.abort();smartRequest.current=null;setThinking(false)
+    if(selected)setSmart(false)
     setShowList(false)
     autoSearch.current=false
     setQuery(value);setMovie(selected?{...selected}:null);setInfo(null);setMovies([]);setActive(0);setMessage('')
   }
   useEffect(()=>{
+    if(smart)return
     const q=query.trim()
     if(!movie && q.length<2 && !autoSearch.current) return
     const controller=new AbortController()
@@ -103,7 +154,7 @@ function App({selection,saved=[]}:Start){
       setMessage(movie?'Finding watch options…':'Searching…')
       try{
         if(movie){
-          const result=DEMO?sample[movie.id]||{}:await get('movie/'+movie.id+'?v=3',signal)
+          const result=DEMO?sample[movie.id]||{}:await get('movie/'+movie.id+'?v=5',signal)
           if(!signal.aborted){setInfo(result);setMessage('')}
         }else{
           const list=await search(q,signal)
@@ -122,12 +173,22 @@ function App({selection,saved=[]}:Start){
       }
     },movie || autoSearch.current?0:300)
     return ()=>{clearTimeout(timer);controller.abort()}
-  },[query,movie])
-  return <main>
+  },[query,movie,smart])
+  if(invite!==null){
+    function leave(){window.history.replaceState(null,'','/');setInvite(null)}
+    return <main className="mobile invite-page">
+      <h1>Watch <span>Together</span></h1>
+      <section className="movie-ai ai-panel">
+        <Together guest={invite||'invalid'} open={m=>{leave();change(m.title,m)}} install={installId}/>
+      </section>
+      <footer><button onClick={leave}>Open Movieee</button><a href="/privacy.html" target="_blank" rel="noreferrer">AI privacy</a></footer>
+    </main>
+  }
+  return <main className={WEB?'mobile':''}>
     <h1>Search your fav <span>movieee!</span></h1>
     <div className="search flex items-center gap-3">
-      <FiSearch size={20} aria-hidden/>
-      <input autoFocus ref={input} className="min-w-0 flex-1" placeholder="Search a movie…" aria-label="Search a movie" maxLength={100}
+      {smart?<button aria-label="Run AI search" disabled={thinking||!query.trim()} onClick={explore}><FiSearch size={20}/></button>:<FiSearch size={20} aria-hidden/>}
+      <input autoFocus={!WEB} ref={input} className="min-w-0 flex-1" placeholder={smart?"Hindi thrillers under 2 hours…":"Search a movie…"} aria-label="Search a movie" maxLength={100}
         role="combobox" aria-expanded={!showList && !!movies.length} aria-controls="choices" aria-activedescendant={!showList && movies.length?'m'+active:undefined}
         value={query} onChange={e=>change(e.target.value)} onKeyDown={e=>{
           if(showList){
@@ -135,6 +196,7 @@ function App({selection,saved=[]}:Start){
             return
           }
           if(e.key==='Escape') change('')
+          if(e.key==='Enter'&&smart&&!movies.length&&!e.nativeEvent.isComposing)void explore()
           if(!movies.length) return
           if(e.key==='Enter') change(movies[active].title,movies[active])
           if(['ArrowDown','ArrowUp'].includes(e.key)){
@@ -143,15 +205,24 @@ function App({selection,saved=[]}:Start){
           }
         }}/>
       {query && <button aria-label="Clear" onClick={()=>{change('');input.current?.focus()}}><FiX aria-hidden/></button>}
+      {!DEMO&&!movie&&!showList&&<button className="smart" aria-label="AI search" title="Search by mood, language or runtime" aria-pressed={smart} onClick={()=>{change(query);setSmart(!smart);input.current?.focus()}}><span><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden><path d="M8 3Q9 10 15 11Q9 12 8 18Q7 12 1 11Q7 10 8 3Z M15 1v6m-3-3h6"/></svg>AI</span></button>}
       <button className="library" aria-label="Movie library" title="Watch Later & Watched" aria-expanded={showList}
         onClick={()=>{setNotice('');setShowList(!showList)}}><FiBookmark aria-hidden/>{library.length>0 && <small>{library.length}</small>}</button>
       <button className="help" aria-label="How to use" aria-describedby="tips"><FiInfo aria-hidden/></button>
     </div>
     <div id="tips" role="tooltip">
-      <strong>Find a movie</strong> Type a title or Right-click selected text on a page and search from browser.<br/>
+      <strong>Find a movie</strong> Type a title. Tap AI to describe a movie, then press Enter or tap the magnifier. {WEB?'Install from Chrome’s menu with Add to Home screen.':'You can also right-click selected text on a page.'}<br/>
+      <strong>Pick for me</strong> draws from Watch Later.<br/>
       <strong>Watch in India</strong> Check ratings and trailers. Click a platform to search it or see TMDB watch options.<br/>
-      <strong>Library</strong> Open the bookmark to see Watch Later and Watched. Click the same star to clear a rating. Export saves both lists and ratings. Import adds new movies and keeps existing entries.
+      <strong>Library</strong> Open the bookmark to see Watch Later and Watched. Open Watched for Movie DNA and Movie Wrapped. Click the same star to clear a rating. Export saves both lists and ratings. Import adds new movies and keeps existing entries.
     </div>
+    {showList && !watchedTab && <div className="pick-tools">
+      <button disabled={!visible.length} onClick={()=>{
+        const choice=pick(visible.map(s=>s.movie),movie?.id)
+        if(choice) change(choice.title,choice)
+      }}><FiShuffle/> Pick for me</button>
+    </div>}
+    {!DEMO&&!smart&&!showList&&(!query||movie)&&<MovieAI key={movie?.id||0} movie={movie||undefined} library={library} open={m=>change(m.title,m)}/>}
     {saveError && <small role="alert">{saveError}</small>}
     {showList?<div className="saved-list" inert={importing}>
       <div className="shelves">
@@ -167,6 +238,10 @@ function App({selection,saved=[]}:Start){
           }}/>
         </div>
       </div>
+      {watchedTab&&<Insights watched={watched} merge={details=>persist(library.map(entry=>{
+        const data=details.get(entry.movie.id)
+        return data?{...entry,info:savedInfo(data,entry.info)}:entry
+      }))}/>}
       {notice && <small role="status" className="block">{notice}</small>}
       {!visible.length && <small>{watchedTab?'Movies you mark as watched will appear here.':'Choose Watch Later on a movie to save it here.'}</small>}
       {visible.map(entry=>{
@@ -181,33 +256,40 @@ function App({selection,saved=[]}:Start){
               {entry.watched?<><FiCornerUpLeft/> Watch Later</>:<><FiCheck/> Mark watched</>}
             </button>
           </div>
+          {entry.watched&&<label className="watched-date">Watched on <input type="date" aria-label={"Watched on for "+m.title} max={calendarDay()} value={entry.watchedOn||""} onChange={e=>{
+            const date=e.target.value
+            if(date<=calendarDay())void persist(library.map(item=>item===entry?{...entry,watchedOn:date||undefined}:item))
+          }}/></label>}
           {names.length?<Providers movie={m} info={d} names={names}/>:
             <a className="more" {...external} href={watchUrl(m,d)}>View watch options</a>}
         </section>
       })}
     </div>:<>
     {DEMO && <small>Sample data · Try “Interstelar”</small>}
+    {smart&&!query&&<small>Describe what you want, then tap search. <a className="blue" href="privacy.html" target="_blank" rel="noopener noreferrer">AI privacy</a></small>}
     <div role="status">{message}</div>
     <div id="choices" role="listbox">{movies.map((m,i)=>
       <button key={m.id} role="option" id={'m'+i} aria-selected={active===i} onMouseEnter={()=>setActive(i)}
-        onClick={()=>change(m.title,m)}><Poster path={m.poster}/><span className="truncate">{m.title}</span> <small>{m.year}</small></button>)}</div>
+        onClick={()=>change(m.title,m)}><Poster path={m.poster}/><span className="truncate">{m.title}{smart&&<small className="match-reason">{(m as Movie & {reason:string}).reason}</small>}</span> <small>{m.year}</small></button>)}</div>
     {movie && info && <Details movie={movie} info={info}>
       {!current?.watched && <button className="save" aria-pressed={!!current}
         title={current?'Remove from Watch Later':'Save to Watch Later'}
         onClick={()=>{if(current) remove(movie.id)
-          else {setWatchedTab(false);void persist([{movie,info:{groups:info.groups,logos:info.logos,link:info.link}},...library])}}}>
+          else {setWatchedTab(false);void persist([{movie,info:savedInfo(info)},...library])}}}>
         {current?<FiCheck/>:<FiBookmark/>}{current?'Saved':'Watch Later'}
       </button>}
       <button className="move" aria-pressed={!!current?.watched}
         title={current?.watched?'Move back to Watch Later':'Mark watched'}
-        onClick={()=>move(current||{movie,info:{groups:info.groups,logos:info.logos,link:info.link}})}>
+        onClick={()=>move(current||{movie,info:savedInfo(info)})}>
         <FiCheck/>{current?.watched?'Watched':'Mark watched'}
       </button>
       {current?.watched && stars(current)}
     </Details>}
     </>}
+    <div className="build-label">{update?<button onClick={()=>location.reload()}>Update ready · Reload Movieee</button>:<>Movieee v{APP_VERSION}{DEMO?" · Offline test":WEB?" · Web":API.startsWith("http:")?" · Local":" · Extension"}</>}</div>
   </main>
 }
 startup().catch(()=>({})).then(props=>createRoot(document.getElementById('root')!).render(<App {...props}/>))
+
 
 

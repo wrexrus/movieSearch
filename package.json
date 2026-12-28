@@ -4,12 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "npm run demo && node --test movie.test.mjs",
-    "build": "tsc && vite build",
+    "test": "vite build --mode fixtures && node --test movie.test.mjs ai.test.mjs",
+    "build": "tsc && vite build && npm run demo",
+    "pwa": "tsc && vite build --mode pwa",
+    "build:local": "tsc && vite build --mode development",
     "beta": "tsc && vite build --mode beta",
-    "demo": "vite build --mode demo",
+    "demo": "vite build --outDir demo",
     "worker": "wrangler dev --ip 127.0.0.1",
-    "dev": "vite --mode demo"
+    "dev": "vite --mode fixtures"
   },
   "keywords": [],
   "author": "",

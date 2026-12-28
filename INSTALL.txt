@@ -1,4 +1,5 @@
-Search your fav movieee!  |  Friends beta 0.4.0
+Search your fav movieee!  |  Friends beta 0.8.1
+Desktop Chrome only. Chrome for Android cannot install this ZIP.
 
 1. Extract the entire ZIP to a permanent folder. Keep this folder in place.
 2. In desktop Chrome, open chrome://extensions and enable Developer mode.

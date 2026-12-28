@@ -6,11 +6,21 @@
 <style>body{max-width:620px;margin:5vh auto;padding:20px;color:#22201e;background:#fffdf8;font:16px/1.6 system-ui}h2{font-size:19px}</style>
 <h1>Search your fav movieee!</h1>
 <h2>What stays on your device</h2>
-<p>Watch Later, Watched, ratings, poster paths and provider information are stored in this Chrome profile. We do not upload your library or personal ratings. Exports are readable JSON files. Keep them private. Remove a movie with × or uninstall to clear extension storage. Delete any exported files separately.</p>
+<p>Watch Later, Watched, ratings, taste notes, poster paths and provider information are stored in this browser profile. Exports are readable JSON files including notes. Keep them private. Remove a movie with × or clear site data or remove the extension to erase local storage. Delete any exported files separately.</p>
+<h2>Optional AI</h2>
+<p>Submitting an AI request sends your question, selected movie ID when applicable and recent chat context to the Cloudflare Worker. Google Gemini processes your input with movie metadata. This feature is for adults only. On the unpaid tier, Google may use prompts and answers to improve products, and human reviewers may read them. See <a href="https://ai.google.dev/gemini-api/terms">Google API terms</a>. Enabling library personalisation includes up to eight saved titles, their IDs, years, list status, ratings and notes. Leave out sensitive information. A random installation ID in local storage tracks daily usage. Cloudflare stores a daily hash and counts, using an IP-based fallback for older clients. Single-turn answers without library context may be reused for this installation for an hour. We skip taste predictions, personalised requests and follow-ups. Daily records are scheduled for deletion 27 hours after the first reservation. TMDB receives movie lookups for context and title verification. Watched exclusions run on your device. AI replies can be inaccurate and spoiler avoidance is best effort.</p>
+<h2>Movie DNA and Movie Wrapped</h2>
+<p>Watch dates, ratings and movie details stay in your library and backups. Opening a report looks up missing details by movie ID through Cloudflare and TMDB. Stats and PNG cards are calculated on this device. Requesting an AI personality sends aggregate viewing counts, runtime, genre percentages and rating summaries to Gemini via the Worker. No movie titles or notes are sent for this feature. Cards include top titles and ratings. Share only with people you choose.</p>
+<h2>Watch Together</h2>
+<p>Creating a link stores your typed preferences on Cloudflare for up to two hours. Joining sends both prompts to Gemini to find one movie. No library data is included. Anyone with the link can see the shared result and reason, which may reflect your preferences. The result replaces the host prompt when the pick is ready. The invite expires after two hours. Start over removes the local link without revoking a shared invitation.</p>
 <h2>What goes online</h2>
 <p>Search suggestions send typed titles, including partial queries, to our Cloudflare Worker and TMDB. Right-click search sends only the text you choose to search, up to 100 characters. It temporarily uses Chrome session storage. We do not read your browsing history.</p>
 <p>Opening a movie, including a saved one, sends its ID to the Worker and TMDB for details and Indian streaming options. OMDb receives the IMDb ID for ratings. Chrome requests artwork directly from TMDB. Clicking an external link opens another service and may include the movie title or ID.</p>
+<p>Reddit and JustWatch links open title searches. TBCPL opens a third-party directory. The mobile web app and extension have separate libraries. Watched titles are excluded locally.</p>
 <h2>Processing and retention</h2>
 <p>Cloudflare processes network information including IP addresses for routing and rate limiting. Successful searches may be cached for an hour and movie details for six hours. We have no analytics or user accounts. Network and movie services may process requests under their own policies.</p>
 <p>For questions or removal help, contact the person who invited you to the beta.</p>
 </html>
+
+
+
