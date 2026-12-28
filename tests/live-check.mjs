@@ -8,7 +8,7 @@ const {window}=new JSDOM('<div id="root"></div>',{url:'chrome-extension://local/
 Object.assign(globalThis,{window,document:window.document,location:window.location,MutationObserver:window.MutationObserver})
 const folder=process.argv.includes('--beta')?'beta':process.argv.includes('--demo')?'demo':'dist'
 const file=readdirSync(folder+'/assets').find(f=>f.endsWith('.js'))
-await import('./'+folder+'/assets/'+file)
+await import('../'+folder+'/assets/'+file)
 async function until(selector){
   for(let i=0;i<300;i++){
     const el=document.querySelector(selector)

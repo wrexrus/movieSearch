@@ -1,4 +1,4 @@
-import type {Saved,Info} from './types'
+import type {Saved,Info} from '../types'
 
 export function calendarDay(date=new Date()){
   return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')

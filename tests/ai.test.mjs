@@ -1,7 +1,7 @@
-import {DailyBudget} from './budget.mjs'
+import {DailyBudget} from '../worker/budget.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import worker from './worker.mjs'
+import worker from '../worker/worker.mjs'
 
 test('AI validates requests, limits usage, verifies suggestions and respects library opt-in',async t=>{
   const calls=[]
@@ -108,7 +108,7 @@ test('private invitations return the same shared film and expire',async t=>{
   const {id,expires}=await (await send({action:'create',text:'host preference'})).json()
   assert.ok(id)
   assert.deepEqual(await (await send({id})).json(),{id,expires})
-  const {roomClient}=await import('./rooms.mjs')
+  const {roomClient}=await import('../worker/rooms.mjs')
   const room=roomClient(env,id)
   assert.equal((await room('read')).text,'host preference')
   await room('publish',{film:{id:1}})
@@ -119,7 +119,7 @@ test('private invitations return the same shared film and expire',async t=>{
 })
 
 test('natural search verifies provider, runtime, genre and original language',async()=>{
-  const {matches}=await import('./matches.mjs')
+  const {matches}=await import('../worker/matches.mjs')
   const tmdb=async path=>path.startsWith('/search')?
     {results:[{title:'Film',id:10,original_language:'hi'}]}:
     {runtime:110,genres:[{name:'Thriller'}],'watch/providers':{results:{IN:{flatrate:[{provider_name:'Netflix'}]}}}}

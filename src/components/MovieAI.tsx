@@ -1,8 +1,8 @@
 import {Together} from './Together'
 import {useEffect,useRef,useState} from 'react'
 import {FiMessageCircle,FiX,FiEdit3} from 'react-icons/fi'
-import type {Movie,Saved} from './types'
-import {Poster} from './details'
+import type {Movie,Saved} from '../types'
+import {Poster} from './Details'
 declare const API:string
 export function installId(){
   const store=window.localStorage

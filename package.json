@@ -1,10 +1,10 @@
 {
   "name": "searchmovie",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Movie discovery, streaming availability in India and personal viewing insights for Chrome and the web.",
+  "private": true,
   "scripts": {
-    "test": "vite build --mode fixtures && node --test movie.test.mjs ai.test.mjs",
+    "test": "vite build --mode fixtures && node --test tests/movie.test.mjs tests/ai.test.mjs",
     "build": "tsc && vite build && npm run demo",
     "pwa": "tsc && vite build --mode pwa",
     "build:local": "tsc && vite build --mode development",

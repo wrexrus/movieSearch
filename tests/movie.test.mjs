@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {JSDOM} from 'jsdom'
 import {readdirSync} from 'node:fs'
 import {setTimeout as wait} from 'node:timers/promises'
-import worker from './worker.mjs'
+import worker from '../worker/worker.mjs'
 
 test('invalid and rate-limited requests do not call movie APIs',async t=>{
   const upstream=t.mock.method(globalThis,'fetch',async()=>Response.json({}))
@@ -22,7 +22,7 @@ test('offline popup handles typos, selection, clearing and empty results',async(
   globalThis.MutationObserver=window.MutationObserver
   globalThis.document=window.document
   const file=readdirSync('test-popup/assets').find(f=>f.endsWith('.js'))
-  await import('./test-popup/assets/'+file)
+  await import('../test-popup/assets/'+file)
   await wait(80)
   const input=document.querySelector('input')
   async function type(value){
@@ -59,7 +59,7 @@ test('right-click, blank reopening, ratings and library backup round trip',async
     contextMenus:{create:m=>menu=m,onClicked:{addListener:f=>clicked=f}},
     action:{openPopup:({windowId})=>opened=windowId}
   }
-  await import('./test-popup/background.js')
+  await import('../test-popup/background.js')
   installed()
   assert.deepEqual(menu.contexts,['selection'])
   await storage.local.set({last:{title:'Inception',id:27205}})
@@ -70,7 +70,7 @@ test('right-click, blank reopening, ratings and library backup round trip',async
   async function popup(id){
     const {window}=new JSDOM('<div id="root"></div>')
     Object.assign(globalThis,{window,document:window.document,MutationObserver:window.MutationObserver})
-    await import('./test-popup/assets/'+file+'?popup='+id)
+    await import('../test-popup/assets/'+file+'?popup='+id)
     await wait(160)
   }
   await popup(1)
@@ -211,7 +211,7 @@ test('India only, deduplicated providers, IMDb lookup and partial failures',asyn
 
 
 test('recaps count only watched entries and keep undated titles out of monthly totals',async()=>{
-  const {summarize}=await import('./recap.ts')
+  const {summarize}=await import('../src/lib/recap.ts')
   const data=[
     {watched:true,watchedOn:'2025-03-10',rating:5,info:{runtime:90,genres:['Drama','Comedy']}},
     {watched:true,watchedOn:'2025-02-01',rating:1,info:{runtime:120,genres:['Drama']}},

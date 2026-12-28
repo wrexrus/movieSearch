@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-Push-Location $PSScriptRoot
+Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
   npm.cmd run beta
   if ($LASTEXITCODE) { throw 'Build failed' }
@@ -9,7 +9,7 @@ try {
   foreach ($file in $files) {
     if ($file.Name -notmatch '^(icon(16|32|48|128)\.png|background\.js|index\.html|privacy\.html|manifest\.json|tmdb\.svg|Patrick-Hand-LICENSE\.txt|index-[\w-]+\.(css|js)|patrick-hand-[\w-]+\.woff2?)$') { throw "Unexpected file $file" }
   }
-  Copy-Item INSTALL.txt beta/INSTALL.txt
+  Copy-Item scripts/INSTALL.txt beta/INSTALL.txt
   $notices = foreach ($package in 'react','react-dom','scheduler','react-icons','fuse.js','tailwindcss') {
     $package
     Get-Content -Raw "node_modules/$package/LICENSE"

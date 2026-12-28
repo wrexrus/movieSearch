@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
-import type {Movie} from './types'
-import {Poster} from './details'
+import type {Movie} from '../types'
+import {Poster} from './Details'
 declare const API:string
 const key='movieeeInvite'
 type Pick=Movie & {reason:string}

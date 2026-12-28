@@ -1,8 +1,8 @@
 import {useState} from 'react'
 import {FiArrowUpRight,FiFilm,FiPlay,FiStar} from 'react-icons/fi'
 import {SiImdb,SiRottentomatoes,SiReddit} from 'react-icons/si'
-import {providerSearch} from './providers'
-import type {Movie,Info,Saved} from './types'
+import {providerSearch} from '../lib/providers'
+import type {Movie,Info,Saved} from '../types'
 const imageBase='https://image.tmdb.org/t/p/'
 const labels:Record<string,string>={flatrate:'Subscription',free:'Free',ads:'With ads',rent:'Rent',buy:'Buy'}
 export const external={target:'_blank',rel:'noopener noreferrer'}

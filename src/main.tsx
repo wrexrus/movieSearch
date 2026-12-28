@@ -1,18 +1,18 @@
-import {Insights} from './Insights'
-import {calendarDay,savedInfo} from './recap'
+import {Insights} from './components/Insights'
+import {calendarDay,savedInfo} from './lib/recap'
 import {useEffect, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {FiSearch,FiX,FiBookmark,FiInfo,FiCheck,FiCornerUpLeft,FiDownload,FiUpload,FiShuffle} from 'react-icons/fi'
-import {exportLibrary,importLibrary} from './backup'
+import {exportLibrary,importLibrary} from './lib/backup'
 import {sample} from './fixtures'
-import {get,search} from './search'
-import {Poster,Stars,Providers,Details,watchUrl,external} from './details'
+import {get,search} from './lib/search'
+import {Poster,Stars,Providers,Details,watchUrl,external} from './components/Details'
 import type {Movie,Info,Saved} from './types'
 import '@fontsource/patrick-hand/latin-400.css'
 import './style.css'
 
-import {Together} from './Together'
-import {MovieAI,TasteNote,installId} from './MovieAI'
+import {Together} from './components/Together'
+import {MovieAI,TasteNote,installId} from './components/MovieAI'
 declare const API:string, APP_VERSION:string
 declare const DEMO:boolean, WEB:boolean
 if(WEB && 'serviceWorker' in navigator){

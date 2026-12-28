@@ -1,9 +1,9 @@
 import {useEffect,useRef,useState} from 'react'
 import {FiActivity,FiGift,FiShare2} from 'react-icons/fi'
-import {get} from './search'
+import {get} from '../lib/search'
 import {installId} from './MovieAI'
-import {calendarDay,highlights,recapCard,summarize} from './recap'
-import type {Saved,Info} from './types'
+import {calendarDay,highlights,recapCard,summarize} from '../lib/recap'
+import type {Saved,Info} from '../types'
 declare const DEMO:boolean,API:string
 
 type View='dna'|'wrapped'

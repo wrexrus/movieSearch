@@ -27,7 +27,7 @@ export default defineConfig(({mode})=>{
         const files=readdirSync('web-dist',{recursive:true}).filter(f=>!['assets','update.html','index.html','sw.js'].includes(f)).map(f=>'/'+f.replaceAll('\\','/'))
         writeFileSync('web-dist/sw.js','const files='+JSON.stringify(['/',...files])+';\n'+
           'const version="movieee-'+Date.now()+'";\n'+
-          'const appVersion='+JSON.stringify(version)+';\n'+readFileSync('sw.js','utf8'))
+          'const appVersion='+JSON.stringify(version)+';\n'+readFileSync('src/sw.js','utf8'))
       }
     }:{
       name:'extension-manifest',

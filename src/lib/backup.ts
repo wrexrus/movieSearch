@@ -1,4 +1,4 @@
-import type {Saved} from './types'
+import type {Saved} from '../types'
 
 const format='movieee-library'
 export function exportLibrary(saved:Saved[]){

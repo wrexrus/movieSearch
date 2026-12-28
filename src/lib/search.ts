@@ -1,6 +1,6 @@
 import Fuse from 'fuse.js'
-import {examples} from './fixtures'
-import type {Movie} from './types'
+import {examples} from '../fixtures'
+import type {Movie} from '../types'
 declare const API:string, DEMO:boolean
 export async function get(path:string,signal:AbortSignal){
   const response=await fetch((location.protocol==='chrome-extension:'?API:'')+'/api/'+path,{signal})

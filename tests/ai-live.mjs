@@ -37,7 +37,7 @@ Object.assign(globalThis,{window,document:window.document,location:window.locati
     }
     return response
   }})
-await import('./'+folder+'/assets/'+readdirSync(folder+'/assets').find(f=>f.endsWith('.js')))
+await import('../'+folder+'/assets/'+readdirSync(folder+'/assets').find(f=>f.endsWith('.js')))
 async function find(selector){
   for(let i=0;i<500;i++){
     const el=document.querySelector(selector)
@@ -174,7 +174,7 @@ async function discovery(){
   assert.ok((await landing.text()).includes(readdirSync('web-dist/assets').find(f=>f.endsWith('.js'))))
   const status=async()=>http(origin+'/api/invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}).then(r=>r.json())
   assert.equal((await status()).text,undefined)
-  const guest=await promisify(execFile)(process.execPath,['ai-live.mjs'],{env:{...process.env,MOVIEEE_TEST_INVITE:invite.href},timeout:65000})
+  const guest=await promisify(execFile)(process.execPath,['tests/ai-live.mjs'],{env:{...process.env,MOVIEEE_TEST_INVITE:invite.href},timeout:65000})
   console.log(guest.stdout)
   const picked=await find('.together .ai-film')
   const shared=await status()
