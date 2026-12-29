@@ -36,6 +36,9 @@ test('offline popup handles typos, selection, clearing and empty results',async(
   await wait(60)
   assert.match(document.body.textContent,/8.7\/10/)
   assert.match(document.body.textContent,/Netflix/)
+  const links=[...document.querySelectorAll('.watch-links a')].map(el=>new URL(el.href))
+  assert.deepEqual(links.map(link=>link.hostname),['www.justwatch.com','tbcpl.lol'])
+  assert.doesNotMatch(document.body.textContent,/Reddit/i)
   assert.doesNotMatch(document.body.textContent,/Pick me a movie|Free to watch/)
   assert.ok(document.querySelector('a[href*="tbcpl.lol"]'))
   assert.equal(document.querySelector('a[href*="t.me/share"]'),null)
@@ -48,7 +51,7 @@ test('offline popup handles typos, selection, clearing and empty results',async(
 })
 
 test('right-click, blank reopening, ratings and library backup round trip',async t=>{
-  let installed,clicked,menu,opened
+  let installed,clicked,menu,opened,toolbar,listener
   function area(){
     const data={}
     return {get:async()=>({...data}),set:async v=>Object.assign(data,v),remove:async k=>delete data[k]}
@@ -57,9 +60,14 @@ test('right-click, blank reopening, ratings and library backup round trip',async
   globalThis.chrome={
     storage,runtime:{onInstalled:{addListener:f=>installed=f}},
     contextMenus:{create:m=>menu=m,onClicked:{addListener:f=>clicked=f}},
-    action:{openPopup:({windowId})=>opened=windowId}
+    windows:{getCurrent:async()=>({id:5})},
+    action:{onClicked:{addListener:f=>toolbar=f}},
+    sidePanel:{open:async({windowId})=>{opened=windowId}}
   }
+  storage.onChanged={addListener:f=>listener=f,removeListener:()=>{}}
   await import('../test-popup/background.js')
+  await toolbar({windowId:7})
+  assert.equal(opened,7)
   installed()
   assert.deepEqual(menu.contexts,['selection'])
   await storage.local.set({last:{title:'Inception',id:27205}})
@@ -80,6 +88,10 @@ test('right-click, blank reopening, ratings and library backup round trip',async
   assert.equal((await storage.local.get()).saved.length,1)
   assert.equal((await storage.local.get()).last,undefined)
   assert.deepEqual(await storage.session.get(),{})
+  await select('Interstellar')
+  listener({'pendingSearch:5':{newValue:'Interstellar'}},'session')
+  await wait(150)
+  assert.match(document.querySelector('h2').textContent,/Interstellar/)
   await popup(2)
   assert.equal(document.querySelector('input').value,'')
   assert.equal(document.querySelector('article'),null)

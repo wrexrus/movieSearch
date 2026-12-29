@@ -47,9 +47,6 @@ a svg{display:inline;vertical-align:middle}
 .ratings a:first-child svg{background:#ffda74;border-radius:3px}
 .ratings a:nth-child(2) svg{color:#c53022}
 .review-score svg{color:#ab6800}
-.community{display:flex;justify-content:space-between;border-top:1px dashed #d5cfc0;padding-top:10px;font:14px system-ui;color:#0967af}
-.community a{display:flex;align-items:center;gap:5px}
-.community a:first-child svg{color:#dc450e}
 .metadata{display:block;font-size:12px;line-height:1.4;margin:-2px 0 4px}
 .trailer{display:inline-flex;align-items:center;gap:5px;margin-top:4px}
 .providers{display:flex;flex-wrap:wrap;gap:2px 11px;margin:2px 0 4px;font-size:17px}
@@ -90,10 +87,10 @@ a:hover,.more{text-decoration:underline}
 details{font-size:12px;margin-top:14px}
 @media (pointer:coarse){
   main{max-width:100%;margin:0 auto}
-  .search button,.pick-tools button,.community a,.backup button,.move,.save,.stars button{min-height:40px}
+  .search button,.pick-tools button,.backup button,.move,.save,.stars button{min-height:40px}
   .search button,.backup button,.stars button{min-width:32px}
-  .search,.community,.shelves,.pick-tools{gap:6px}
-  .community,.shelves,.pick-tools,.ratings a{flex-wrap:wrap}
+  .search,.shelves,.pick-tools{gap:6px}
+  .shelves,.pick-tools,.ratings a{flex-wrap:wrap}
   .shelf-actions,.saved-list .providers,.saved-list .more{margin-left:0}
   .providers a{min-height:34px;overflow-wrap:anywhere}
 }
@@ -147,3 +144,19 @@ details{font-size:12px;margin-top:14px}
 
 .build-label{margin-top:12px;font:11px system-ui;text-align:center;color:#756e62}
 .build-label button{color:#0967af;font-size:13px;padding:5px}
+
+body:has(.panel){background:#fffdf8}
+.panel{width:100%;max-width:460px;margin:0 auto;box-shadow:none;border:0;padding:20px clamp(12px,4vw,22px)}
+.panel .saved-list{max-height:none}
+@media(max-width:381px){
+  .panel .search,.panel .shelves{gap:6px;font-size:18px}
+  .panel .shelves,.panel .ratings a,.panel .providers{flex-wrap:wrap}
+  .panel .shelf-actions,.panel .saved-list .providers,.panel .saved-list .more,.panel .watched-date{margin-left:0}
+  .panel header{gap:9px}
+  .panel .cover{width:62px;height:93px}
+  .panel h1{font-size:clamp(22px,8vw,30px);margin-bottom:12px}
+}
+
+.watch-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:10px;border-top:1px dashed #d5cfc0}
+.watch-links a{display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px;background:#f5f0e5;border-radius:9px;font:500 14px system-ui;color:#0967af}
+.watch-links a:is(:hover,:focus-visible){background:#ffe8a4;color:#624311}

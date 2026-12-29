@@ -28,20 +28,15 @@ function pick(items:Movie[],previous?:number){
   const pool=items.length>1?items.filter(m=>m.id!==previous):items
   return pool[Math.floor(Math.random()*pool.length)]
 }
-type Start={selection?:string,saved?:Saved[]}
+type Start={saved?:Saved[]}
 async function startup():Promise<Start>{
   if(!storage) return {saved:JSON.parse(window.localStorage.getItem('saved')||'[]')}
   const {saved}=await storage.local.get('saved') as Start
   await storage.local.remove('last')
-  const {pendingSearch}=await storage.session.get('pendingSearch')
-  if(typeof pendingSearch==='string' && pendingSearch){
-    await storage.session.remove('pendingSearch')
-    return {selection:pendingSearch,saved}
-  }
   return {saved}
 }
 
-function App({selection,saved=[]}:Start){
+function App({saved=[]}:Start){
   const [invite,setInvite]=useState(()=>WEB?new URLSearchParams(location.search).get('invite')??new URLSearchParams(location.hash.slice(1)).get('together'):null)
   const [update,setUpdate]=useState(false)
   useEffect(()=>{
@@ -100,8 +95,8 @@ function App({selection,saved=[]}:Start){
       return updated
     }))}/><TasteNote key={entry.movie.id} entry={entry} save={note=>persist(library.map(item=>item===entry?{...entry,note}:item))}/></>
   }
-  const autoSearch=useRef(!!selection)
-  const [query,setQuery]=useState(selection||'')
+  const autoSearch=useRef(false)
+  const [query,setQuery]=useState('')
   const [movies,setMovies]=useState<Movie[]>([])
   const [active,setActive]=useState(0)
   const [movie,setMovie]=useState<Movie|null>(null)
@@ -144,6 +139,33 @@ function App({selection,saved=[]}:Start){
     autoSearch.current=false
     setQuery(value);setMovie(selected?{...selected}:null);setInfo(null);setMovies([]);setActive(0);setMessage('')
   }
+  const [selectionId,reselect]=useState(0)
+  useEffect(()=>{
+    if(!storage||!chrome.windows?.getCurrent)return
+    let active=true
+    let key=''
+    async function consume(){
+      if(!active||!key)return
+      const query=(await storage.session.get(key))[key]
+      if(!active||typeof query!=='string'||!query)return
+      await storage.session.remove(key)
+      if(!active)return
+      change(query)
+      setSmart(false)
+      autoSearch.current=true
+      reselect(n=>n+1)
+    }
+    function changed(changes:Record<string,chrome.storage.StorageChange>,area:string){
+      if(area==='session'&&changes[key]?.newValue)void consume()
+    }
+    void chrome.windows.getCurrent().then(win=>{
+      if(!active)return
+      key='pendingSearch:'+win.id
+      storage.onChanged.addListener(changed)
+      void consume()
+    })
+    return ()=>{active=false;storage.onChanged.removeListener(changed)}
+  },[])
   useEffect(()=>{
     if(smart)return
     const q=query.trim()
@@ -173,7 +195,7 @@ function App({selection,saved=[]}:Start){
       }
     },movie || autoSearch.current?0:300)
     return ()=>{clearTimeout(timer);controller.abort()}
-  },[query,movie,smart])
+  },[query,movie,smart,selectionId])
   if(invite!==null){
     function leave(){window.history.replaceState(null,'','/');setInvite(null)}
     return <main className="mobile invite-page">
@@ -184,7 +206,7 @@ function App({selection,saved=[]}:Start){
       <footer><button onClick={leave}>Open Movieee</button><a href="/privacy.html" target="_blank" rel="noreferrer">AI privacy</a></footer>
     </main>
   }
-  return <main className={WEB?'mobile':''}>
+  return <main className={WEB?'mobile':'panel'}>
     <h1>Search your fav <span>movieee!</span></h1>
     <div className="search flex items-center gap-3">
       {smart?<button aria-label="Run AI search" disabled={thinking||!query.trim()} onClick={explore}><FiSearch size={20}/></button>:<FiSearch size={20} aria-hidden/>}
@@ -211,7 +233,7 @@ function App({selection,saved=[]}:Start){
       <button className="help" aria-label="How to use" aria-describedby="tips"><FiInfo aria-hidden/></button>
     </div>
     <div id="tips" role="tooltip">
-      <strong>Find a movie</strong> Type a title. Tap AI to describe a movie, then press Enter or tap the magnifier. {WEB?'Install from Chrome’s menu with Add to Home screen.':'You can also right-click selected text on a page.'}<br/>
+      <strong>Find a movie</strong> Type a title. Tap AI to describe a movie, then press Enter or tap the magnifier. {WEB?'Install from Chrome’s menu with Add to Home screen.':'Right-click selected text to search here. Switch tabs without losing your movie.'}<br/>
       <strong>Pick for me</strong> draws from Watch Later.<br/>
       <strong>Watch in India</strong> Check ratings and trailers. Click a platform to search it or see TMDB watch options.<br/>
       <strong>Library</strong> Open the bookmark to see Watch Later and Watched. Open Watched for Movie DNA and Movie Wrapped. Click the same star to clear a rating. Export saves both lists and ratings. Import adds new movies and keeps existing entries.

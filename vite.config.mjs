@@ -2,7 +2,7 @@ import {defineConfig,loadEnv} from 'vite'
 import tailwind from '@tailwindcss/vite'
 import {readFileSync,readdirSync,copyFileSync,writeFileSync} from 'node:fs'
 
-const version='0.8.1'
+const version='0.9.1'
 export default defineConfig(({mode})=>{
   const demo=mode==='fixtures'
   const web=mode==='pwa'
@@ -34,9 +34,11 @@ export default defineConfig(({mode})=>{
       generateBundle(){
         this.emitFile({type:'asset',fileName:'manifest.json',source:JSON.stringify({
           manifest_version:3,name:'Search your fav movieee!'+(beta?' Beta':demo?' Offline test':local?' Local':''),version,icons,
-          permissions:['contextMenus','storage'],
+          minimum_chrome_version:'116',
+          permissions:['contextMenus','storage','sidePanel'],
+          side_panel:{default_path:'index.html'},
           background:{service_worker:'background.js'},
-          action:{default_popup:'index.html',default_icon:icons},
+          action:{default_title:'Open Movieee in the side panel',default_icon:icons},
           host_permissions:demo?[]:[api.origin+'/*']
         },null,2)})
       }

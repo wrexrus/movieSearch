@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {FiArrowUpRight,FiFilm,FiPlay,FiStar} from 'react-icons/fi'
-import {SiImdb,SiRottentomatoes,SiReddit} from 'react-icons/si'
+import {SiImdb,SiRottentomatoes} from 'react-icons/si'
 import {providerSearch} from '../lib/providers'
 import type {Movie,Info,Saved} from '../types'
 const imageBase='https://image.tmdb.org/t/p/'
@@ -47,7 +47,6 @@ export function Details({movie:m,info:d,children}:{movie:Movie,info:Info,childre
   const meta=[runtime,d.tmdbScore?'TMDB '+d.tmdbScore.toFixed(1)+'/10':'',...(d.genres||[])].filter(Boolean).join(' · ')
   const groups=Object.entries(d.groups||{}).filter(([,names])=>names.length)
   const watch=watchUrl(m,d)
-  const discussion=new URLSearchParams({q:'"'+m.title+'" '+m.year+' movie discussion'})
   return <article>
     <header>
       <Poster large path={m.poster}/>
@@ -81,8 +80,7 @@ export function Details({movie:m,info:d,children}:{movie:Movie,info:Info,childre
       {!groups.length && <p>{d.watchError?'Availability temporarily unavailable':'No Indian providers listed'}</p>}
       <a className="more" href={watch} {...external}>View watch options <FiArrowUpRight aria-hidden/></a>
     </section>
-    <nav className="community" aria-label="Explore">
-      <a {...external} href={'https://www.reddit.com/search/?'+discussion} title="Find discussions on Reddit"><SiReddit aria-hidden/> Reddit</a>
+    <nav className="watch-links" aria-label="More watch options">
       <a {...external} href={'https://www.justwatch.com/in/search?q='+encodeURIComponent(m.title)} title="Find streaming options in India">JustWatch <FiArrowUpRight aria-hidden/></a>
       <a {...external} href="https://tbcpl.lol/#cat-movies" title="Third-party directory · Movies &amp; Shows">tbcpl.lol <FiArrowUpRight aria-hidden/></a>
     </nav>

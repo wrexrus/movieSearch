@@ -33,10 +33,9 @@ for(const [query,title] of [['Interstelar','Interstellar'],['3 Idiots','3 Idiots
   console.log('Poster OK',poster)
   input.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true}))
   const article=await until('article')
-  const [reddit,justwatch]=[...article.querySelectorAll('.community a')].map(a=>new URL(a.href))
-  assert.equal(reddit.hostname,'www.reddit.com')
-  assert.ok(reddit.searchParams.get('q').includes(title))
-  assert.equal(justwatch.searchParams.get('q'),title)
+  const links=[...article.querySelectorAll('.watch-links a')].map(a=>new URL(a.href))
+  assert.deepEqual(links.map(link=>link.hostname),['www.justwatch.com','tbcpl.lol'])
+  assert.equal(links[0].searchParams.get('q'),title)
   assert.equal(article.querySelector('a[href*="t.me/share"]'),null)
   if(title==='Interstellar') assert.match(article.querySelector('.review-score').textContent,/\/10/)
   const meta=article.querySelector('.metadata')?.textContent

@@ -17,7 +17,7 @@ On Android, open the app in Chrome and choose **⋮ → Add to Home screen → I
 | Where | What you can do |
 | --- | --- |
 | Search | Browse poster suggestions ranked with Fuse.js. In the extension, select a title on a webpage and search from the right-click menu. |
-| Movie details | See runtime, genres, year, IMDb, Rotten Tomatoes and TMDB scores. Open YouTube trailers, Reddit discussions, JustWatch and the third-party TBCPL directory. |
+| Movie details | See runtime, genres, year, IMDb, Rotten Tomatoes and TMDB scores. Open YouTube trailers, JustWatch and the third-party TBCPL directory. |
 | Watch now · India | Compare subscription, free, ad-supported, rental and purchase options. Supported provider logos open title searches. Other links open regional watch options. |
 | Watch Later | Save movies with watch links or use **Pick for me** to choose randomly from your list. |
 | Watched | Move movies between lists, rate out of five, edit watch dates, add personal notes and export or import a JSON backup. |
@@ -70,7 +70,7 @@ npm ci
 npm run build
 ```
 
-Open `chrome://extensions`, enable **Developer mode**, select **Load unpacked** and choose `dist/`. Pin Movieee and allow access to the Worker if prompted. No local server or keys are needed.
+Open `chrome://extensions`, enable **Developer mode**, select **Load unpacked** and choose `dist/`. Use Chrome 116 or newer. Pin Movieee to open its side panel, which stays open when you switch tabs in the same window. Allow access to the Worker if prompted. No local server or keys are needed.
 
 The build also updates `demo/` with the same live extension. If you already use either folder, reload that entry in Chrome. Changing folders can create a separate library. The footer shows the version and client.
 
@@ -118,7 +118,7 @@ movieSearch/
 │   │   └── Insights.tsx    Movie DNA and Wrapped panels
 │   ├── lib/                Search, provider URLs, backups and recap calculations
 │   ├── fixtures.ts         Offline sample movies
-│   ├── style.css           Shared popup and mobile styles
+│   ├── style.css           Side panel and mobile styles
 │   ├── sw.js               PWA caching and updates
 │   └── types.ts            Movie and library types
 ├── worker/
