@@ -109,6 +109,7 @@ To test the extension against this Worker, run `npm run build:local` in another 
 
 ```text
 movieSearch/
+├── .github/workflows/      GitHub Actions tests and Cloudflare deployment
 ├── src/                    Shared React application
 │   ├── main.tsx            Search, library state and navigation
 │   ├── components/
@@ -130,7 +131,7 @@ movieSearch/
 ├── public/                 Extension icons, background script and shared assets
 ├── pwa/                    Install manifest and mobile icons
 ├── tests/                  Offline tests and opt-in live checks
-├── scripts/                Windows beta packaging and installation notes
+├── scripts/                Deployment verification and Windows beta packaging
 ├── index.html              Shared HTML entry point
 ├── vite.config.mjs         Build modes and extension manifest generation
 ├── wrangler.jsonc          Worker, static assets and Cloudflare bindings
@@ -165,6 +166,24 @@ The last check uses a PWA guest and requires the deployed PWA to match the local
 </details>
 
 ## Deployment
+
+### Automatic releases from main
+
+[Movieee CI/CD](.github/workflows/deploy.yml) runs on pushes to `main` and pull requests targeting `main`. It installs the lockfile dependencies with Node 26, runs the offline tests, type-checks and builds the PWA, then validates the Worker with a Wrangler dry run. Pull requests stop here.
+
+After those checks pass on `main`, Wrangler deploys the Worker and `web-dist/` together. The [release check](scripts/verify-deployment.mjs) compares the live homepage, update page, service worker and bundled assets against the build. It also checks the API's response to an empty search without using provider credits. The unpacked Chrome extension still needs a local rebuild and reload.
+
+**One-time setup for this repository**
+
+1. Follow [Cloudflare's GitHub Actions guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) to create an **Edit Cloudflare Workers** API token scoped to the account hosting `search-movieee`. Copy the [Cloudflare account ID](https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/).
+2. Under **Settings → Secrets and variables → Actions**, create two [repository secrets](https://github.com/wrexrus/movieSearch/settings/secrets/actions) named `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Keep the existing TMDB, OMDb and Gemini secrets on the Worker. Never commit tokens or paste them into workflow logs.
+3. Enable GitHub Actions for the repository and push the workflow to `main`. Follow the [workflow runs](https://github.com/wrexrus/movieSearch/actions/workflows/deploy.yml). Use **Run workflow** on `main` to redeploy without a new commit. Avoid enabling a second Cloudflare Git build for the same Worker.
+
+If checks fail before deployment, the live version stays unchanged. A failed **Verify live PWA and API** step happens after upload and does not roll back the deployment. Check the live site and Cloudflare deployment history before retrying.
+
+### Manual deployment or a fork
+
+For a fork, update the target origin in `scripts/verify-deployment.mjs` before enabling deployment credentials.
 
 For a separate Cloudflare deployment, choose a unique Worker name in [wrangler.jsonc](wrangler.jsonc), review the bindings and sign in to the intended Cloudflare account. Local secrets are not deployed automatically.
 
