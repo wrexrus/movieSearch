@@ -96,13 +96,12 @@ export function MovieAI({movie,library,open}:{movie?:Movie,library:Saved[],open:
       {i===0&&<FiMessageCircle aria-hidden/>}{titles[m]}</button>)}</div>
     {mode&&<form className="ai-panel" onSubmit={e=>{e.preventDefault();void send()}}>
       <button type="button" className="ai-close" aria-label="Close AI" onClick={()=>reset()}><FiX/></button>
-      <a className="blue" href="privacy.html" target="_blank" rel="noopener noreferrer">AI privacy</a>
       {mode==='together'?<Together guest="" open={open} install={installId}/>:<>
       {mode!=='find'&&sample.length>0&&<button type="button" className="ai-option" aria-pressed={personal} disabled={busy}
-        onClick={()=>{setPersonal(!personal);setChat([]);setFilms([])}}>Use {sample.length} library {sample.length===1?'title':'titles'} with ratings and notes</button>}
+        onClick={()=>{setPersonal(!personal);setChat([]);setFilms([])}}>Include ratings and notes from {sample.length} {sample.length===1?'film':'films'}</button>}
       {mode==='ask'&&<button type="button" className="ai-option" aria-pressed={spoilers} disabled={busy}
         onClick={()=>{setSpoilers(!spoilers);setChat([])}}>Allow spoilers</button>}
-      {mode==='fit'&&!personal&&<small>Describe your taste or use rated movies from your library.</small>}
+      {mode==='fit'&&!personal&&<small>What do you usually like?</small>}
       <div aria-live="polite">
         {chat.map((turn,i)=><details key={i} open={i===chat.length-1}><summary>{turn.question}</summary><p>{turn.answer}</p></details>)}
         {films.map(f=><button type="button" className="ai-film" key={f.id} onClick={()=>open({id:f.id,title:f.title,year:f.year,poster:f.poster})}>

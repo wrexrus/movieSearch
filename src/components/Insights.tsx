@@ -83,7 +83,7 @@ export function Insights({watched,merge}:Props){
         <button className="share-card" disabled={loading} onClick={share}><FiShare2/> Share or save card</button>
         {error&&<small>{error}</small>}
       </>}
-      {view==='wrapped'&&dates.length<watched.length&&<small>{watched.length-dates.length} undated films only appear in All time. Add dates below.</small>}
+      {view==='wrapped'&&dates.length<watched.length&&<small>{watched.length-dates.length} {watched.length-dates.length===1?'film has':'films have'} no date. Add dates below for monthly and yearly recaps.</small>}
       {s.count>0&&!DEMO&&!loading&&<Portrait key={summary} summary={summary}/>}
     </div>}
   </div>
@@ -106,8 +106,8 @@ function Portrait({summary}:{summary:string}){
     finally{wait(false)}
   }
   return <div className="portrait">
-    {!done&&<><button disabled={busy} onClick={ask}>{busy?'Writing…':'Get my AI movie personality'}</button>
-      <small>Sends summary stats only. Titles and notes stay private.</small></>}
+    {!done&&<><button disabled={busy} onClick={ask}>{busy?'Writing…':'Describe my taste'}</button>
+      <small>AI uses only your viewing stats.</small></>}
     <p role="status">{message}</p>
   </div>
 }

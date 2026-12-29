@@ -2,7 +2,7 @@ import {defineConfig,loadEnv} from 'vite'
 import tailwind from '@tailwindcss/vite'
 import {readFileSync,readdirSync,copyFileSync,writeFileSync} from 'node:fs'
 
-const version='0.9.1'
+const version='0.9.2'
 export default defineConfig(({mode})=>{
   const demo=mode==='fixtures'
   const web=mode==='pwa'

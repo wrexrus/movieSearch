@@ -78,7 +78,7 @@ function App({saved=[]}:Start){
       setLibrary(next)
       setSaveError('')
       return true
-    }catch{setSaveError('Could not update your library. Please retry.');return false}
+    }catch{setSaveError('Couldn’t save your changes. Try again.');return false}
   }
   function remove(id:number){void persist(library.filter(item=>item.movie.id!==id))}
   async function move(entry:Saved){
@@ -233,10 +233,10 @@ function App({saved=[]}:Start){
       <button className="help" aria-label="How to use" aria-describedby="tips"><FiInfo aria-hidden/></button>
     </div>
     <div id="tips" role="tooltip">
-      <strong>Find a movie</strong> Type a title. Tap AI to describe a movie, then press Enter or tap the magnifier. {WEB?'Install from Chrome’s menu with Add to Home screen.':'Right-click selected text to search here. Switch tabs without losing your movie.'}<br/>
-      <strong>Pick for me</strong> draws from Watch Later.<br/>
-      <strong>Watch in India</strong> Check ratings and trailers. Click a platform to search it or see TMDB watch options.<br/>
-      <strong>Library</strong> Open the bookmark to see Watch Later and Watched. Open Watched for Movie DNA and Movie Wrapped. Click the same star to clear a rating. Export saves both lists and ratings. Import adds new movies and keeps existing entries.
+      <strong>Search</strong> Type a title or tap AI to describe what you want.<br/>
+      <strong>Watch</strong> Choose a streaming service to search for the film in India.<br/>
+      <strong>Library</strong> Tap the bookmark for Watch Later, Watched, Movie DNA and Wrapped.<br/>
+      {WEB?'Install from Chrome’s Add to Home screen menu.':'Right-click a movie title on any page to search here.'}
     </div>
     {showList && !watchedTab && <div className="pick-tools">
       <button disabled={!visible.length} onClick={()=>{
@@ -288,7 +288,7 @@ function App({saved=[]}:Start){
       })}
     </div>:<>
     {DEMO && <small>Sample data · Try “Interstelar”</small>}
-    {smart&&!query&&<small>Describe what you want, then tap search. <a className="blue" href="privacy.html" target="_blank" rel="noopener noreferrer">AI privacy</a></small>}
+    {smart&&!query&&<small>Try “A short thriller on Netflix”.</small>}
     <div role="status">{message}</div>
     <div id="choices" role="listbox">{movies.map((m,i)=>
       <button key={m.id} role="option" id={'m'+i} aria-selected={active===i} onMouseEnter={()=>setActive(i)}
@@ -308,7 +308,10 @@ function App({saved=[]}:Start){
       {current?.watched && stars(current)}
     </Details>}
     </>}
-    <div className="build-label">{update?<button onClick={()=>location.reload()}>Update ready · Reload Movieee</button>:<>Movieee v{APP_VERSION}{DEMO?" · Offline test":WEB?" · Web":API.startsWith("http:")?" · Local":" · Extension"}</>}</div>
+    <footer className="build-label">
+      <a {...external} href="privacy.html">Privacy</a>
+      {update?<button onClick={()=>location.reload()}>Reload to update</button>:<span>v{APP_VERSION}{DEMO?' · Offline test':!WEB&&API.startsWith('http:')?' · Local':''}</span>}
+    </footer>
   </main>
 }
 startup().catch(()=>({})).then(props=>createRoot(document.getElementById('root')!).render(<App {...props}/>))

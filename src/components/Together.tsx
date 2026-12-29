@@ -74,19 +74,19 @@ export function Together({guest,open,install}:{guest:string,open:(film:Movie)=>v
       <Poster path={film.poster}/><span><strong>{film.title} {film.year}</strong><br/>{film.reason}</span>
     </button>:room&&!guest?<>
       <strong>Waiting for your friend…</strong>
-      <small>Share the link with one friend. Your pick appears here automatically. You can reopen Watch Together later.</small>
+      <small>Send this link to a friend. Your pick will appear here.</small>
       <input readOnly aria-label="Invite link" value={link} onFocus={e=>e.target.select()}/>
       <button type="button" className="ai-submit" onClick={async()=>{
         try{await navigator.clipboard.writeText(link);report('Link copied.')}
         catch{report('Select and copy the link above.')}
       }}>Copy link</button>
       {typeof navigator!=='undefined'&&navigator.share&&<button type="button" onClick={async()=>{
-        try{await navigator.share({title:"Watch Together",text:"Let’s pick a movie together!",url:link})}catch{report("You can also copy the link.")}
+        try{await navigator.share({title:"Watch Together",text:"Let’s pick a movie together!",url:link})}catch(e){if((e as Error).name!=='AbortError')report('Sharing failed. Try copying the link.')}
       }}>Share</button>}
       <small>Expires at {new Date(room.expires).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</small>
     </>:guest&&!room?<button type="button" disabled={busy} onClick={()=>submit('read')}>{busy?'Opening…':'Retry invite'}</button>:<>
       {guest&&<strong>A friend invited you to pick a movie.</strong>}
-      <small>{guest?'Tell us what you’re in the mood for. We’ll combine both tastes and show you the same movie.':'Describe your mood, then send a two-hour link to one friend.'} Anyone with the link can see the shared pick and reason. Leave out private details.</small>
+      <small>{guest?'What would you like to watch?':'Add your preferences and invite a friend for the next two hours.'} Anyone with the link can see the pick and why it fits.</small>
       <textarea rows={2} maxLength={300} aria-label="Your preferences" value={text} disabled={busy}
         onChange={e=>type(e.target.value)} placeholder="I love funny mysteries…"/>
       <button type="button" className="ai-submit" disabled={!text.trim()||busy}

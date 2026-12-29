@@ -72,7 +72,7 @@ npm run build
 
 Open `chrome://extensions`, enable **Developer mode**, select **Load unpacked** and choose `dist/`. Use Chrome 116 or newer. Pin Movieee to open its side panel, which stays open when you switch tabs in the same window. Allow access to the Worker if prompted. No local server or keys are needed.
 
-The build also updates `demo/` with the same live extension. If you already use either folder, reload that entry in Chrome. Changing folders can create a separate library. The footer shows the version and client.
+The build also updates `demo/` with the same live extension. If you already use either folder, reload that entry in Chrome. Changing folders can create a separate library. The footer shows the installed version.
 
 ### Offline development
 
@@ -176,8 +176,10 @@ After those checks pass on `main`, Wrangler deploys the Worker and `web-dist/` t
 **One-time setup for this repository**
 
 1. Follow [Cloudflare's GitHub Actions guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) to create an **Edit Cloudflare Workers** API token scoped to the account hosting `search-movieee`. Copy the [Cloudflare account ID](https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/).
-2. Under **Settings → Secrets and variables → Actions**, create two [repository secrets](https://github.com/wrexrus/movieSearch/settings/secrets/actions) named `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Keep the existing TMDB, OMDb and Gemini secrets on the Worker. Never commit tokens or paste them into workflow logs.
+2. Under **Settings → Secrets and variables → Actions**, create two [repository secrets](https://github.com/wrexrus/movieSearch/settings/secrets/actions) named `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The account ID can also be an Actions repository variable. Store the token as a secret. TMDB, OMDb and Gemini credentials stay on the Worker.
 3. Enable GitHub Actions for the repository and push the workflow to `main`. Follow the [workflow runs](https://github.com/wrexrus/movieSearch/actions/workflows/deploy.yml). Use **Run workflow** on `main` to redeploy without a new commit. Avoid enabling a second Cloudflare Git build for the same Worker.
+
+If a deployment credential is missing, check the repository-level names and start a fresh run on `main` after saving them. This workflow does not reference a GitHub environment.
 
 If checks fail before deployment, the live version stays unchanged. A failed **Verify live PWA and API** step happens after upload and does not roll back the deployment. Check the live site and Cloudflare deployment history before retrying.
 

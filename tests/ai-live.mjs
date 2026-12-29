@@ -207,7 +207,7 @@ async function insights(){
   await click('.insight-tabs button:last-child')
   const panel=await find('.recap')
   assert.match(panel.textContent,/Denis Villeneuve/)
-  assert.match(panel.textContent,/1 undated/)
+  assert.match(panel.textContent,/1 film has no date/)
   assert.equal(document.querySelector('.watched-date input').value,'')
   assert.ok(document.querySelector('.share-card'))
   console.log(folder,panel.textContent.slice(0,190))

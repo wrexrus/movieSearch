@@ -142,7 +142,7 @@ details{font-size:12px;margin-top:14px}
 .mobile .saved-list{max-height:none}
 .mobile .insight-tabs button,.mobile .recap button{min-height:42px}
 
-.build-label{margin-top:12px;font:11px system-ui;text-align:center;color:#756e62}
+.build-label{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:14px;font:12px system-ui;color:#756e62}
 .build-label button{color:#0967af;font-size:13px;padding:5px}
 
 body:has(.panel){background:#fffdf8}

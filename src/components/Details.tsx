@@ -88,7 +88,6 @@ export function Details({movie:m,info:d,children}:{movie:Movie,info:Info,childre
       <img src="/tmdb.svg" width="84" alt="TMDB" className="my-2"/>
       Ratings via OMDb. This product uses the TMDB API but is not endorsed or certified by TMDB.
       {' '}The TMDB reviews score averages one rating per author on the first page of written reviews. It appears with at least three ratings. The count is in parentheses.
-      {' '}<a className="blue" {...external} href="privacy.html">Privacy</a>
     </details>
   </article>
 }
